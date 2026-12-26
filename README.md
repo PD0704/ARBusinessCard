@@ -1,17 +1,32 @@
 # AR Business Card
 
-> 🚧 **Work in progress: early prototype.** This repo is rough and not fully working yet. A finished v1 is planned for January 2027.
+XR · In progress
 
-Scan a business card, or the QR code on it, with your phone, and an AR profile appears on the card with buttons to open LinkedIn, view a portfolio, download a resume or save the contact.
+Scan a business card or its QR code and an AR profile appears on it.
 
-## Planned for v1
-- Recognise the card as an image target, or read its QR code
-- Show a profile panel anchored to the card
-- Buttons: LinkedIn, portfolio, resume, save contact (vCard)
-- Profile details loaded from a JSON file
+## What it does
+- Recognises a printed business card as an AR image target
+- Reads the QR code on the card
+- Shows the profile on the card, with action buttons for LinkedIn, portfolio, resume and save contact
 
 ## Built with
-Unity 2022.3 LTS · AR Foundation · Vuforia · ZXing.Net · Android
+- Unity 2022.3 LTS
+- AR Foundation 5.2.2 and ARCore XR Plugin 5.2.2
+- ZXing.Net for QR code scanning
+- Android (ARM64, min API 29), tested on Samsung Galaxy S24 Ultra
 
-## Author
-Prahelika Dutta · [Portfolio](https://prahelika-portfolio.onrender.com) · [LinkedIn](https://www.linkedin.com/in/prahelikadutta/)
+## v1 scope
+In v1: card image target, QR scan, profile loaded from a JSON file, and the four action buttons. Save contact uses a vCard.
+
+Not in v1: Firebase, accounts, Vuforia, and generating or sharing a card image.
+
+## Run it
+1. Clone the repo and open it in Unity 2022.3 LTS
+2. Check Package Manager has AR Foundation 5.2.2 and ARCore XR Plugin 5.2.2
+3. Edit the profile in `Assets/StreamingAssets/profile.json` (added in task 2.1)
+4. Build for Android (ARM64) and install on an ARCore phone
+
+## Links
+[Portfolio](https://prahelika-portfolio.onrender.com) · [GitHub](https://github.com/PD0704/ARBusinessCard)
+
+Prahelika Dutta

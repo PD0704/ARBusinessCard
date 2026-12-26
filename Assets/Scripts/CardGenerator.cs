@@ -233,82 +233,77 @@ public class CardGenerator : MonoBehaviour
         string sanitized = SanitizeFileName(profileName);
         string fileName = $"ARCard_{sanitized}.png";
 
-        // Save to public Pictures folder — accessible without FileProvider
-        string picturesPath = "/storage/emulated/0/Pictures/ARBusinessCard/";
-
-        try
-        {
-            System.IO.Directory.CreateDirectory(picturesPath);
-            Debug.Log($"Pictures path created: {picturesPath}, exists: {System.IO.Directory.Exists(picturesPath)}");
-            string filePath = System.IO.Path.Combine(picturesPath, fileName);
-            System.IO.File.WriteAllBytes(filePath, pngBytes);
-
-            // Notify gallery to scan the new file
 #if UNITY_ANDROID && !UNITY_EDITOR
-        AndroidJavaClass mediaScannerClass = new AndroidJavaClass(
-            "android.media.MediaScannerConnection");
-        AndroidJavaClass unityPlayer = new AndroidJavaClass(
-            "com.unity3d.player.UnityPlayer");
-        AndroidJavaObject activity = unityPlayer.GetStatic<AndroidJavaObject>(
-            "currentActivity");
-        mediaScannerClass.CallStatic("scanFile", activity,
-            new string[] { filePath }, null, null);
-#endif
+try
+{
+    AndroidJavaClass unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+        AndroidJavaObject activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity");
+        AndroidJavaObject contentResolver = activity.Call<AndroidJavaObject>("getContentResolver");
 
-            Debug.Log($"Card saved to gallery: {filePath}");
-            return filePath;
-        }
-        catch (Exception e)
+        // Use MediaStore for Android 10+
+        AndroidJavaObject contentValues = new AndroidJavaObject("android.content.ContentValues");
+        AndroidJavaClass mediaColumns = new AndroidJavaClass("android.provider.MediaStore$MediaColumns");
+        AndroidJavaClass imagesMedia = new AndroidJavaClass("android.provider.MediaStore$Images$Media");
+
+        contentValues.Call("put", "display_name", fileName);
+        contentValues.Call("put", "mime_type", "image/png");
+        contentValues.Call("put", "relative_path", "Pictures/ARBusinessCard");
+
+        AndroidJavaObject externalUri = imagesMedia.GetStatic<AndroidJavaObject>("EXTERNAL_CONTENT_URI");
+        AndroidJavaObject imageUri = contentResolver.Call<AndroidJavaObject>("insert", externalUri, contentValues);
+
+        if (imageUri != null)
         {
-            Debug.LogError($"Failed to save to Pictures: {e.Message}");
-            // Fallback to app storage
-            string fallback = System.IO.Path.Combine(
-                Application.persistentDataPath, fileName);
-            System.IO.File.WriteAllBytes(fallback, pngBytes);
-            return fallback;
+            AndroidJavaObject outputStream = contentResolver.Call<AndroidJavaObject>("openOutputStream", imageUri);
+            outputStream.Call("write", pngBytes);
+            outputStream.Call("close");
+            Debug.Log($"Card saved to gallery via MediaStore: {imageUri}");
+            return imageUri.Call<string>("toString");
         }
+        else
+        {
+            throw new Exception("MediaStore insert returned null URI");
+        }
+    }
+    catch (Exception e)
+    {
+        Debug.LogError($"MediaStore save failed: {e.Message}");
+        // Fallback to app storage
+        string fallback = Path.Combine(Application.persistentDataPath, fileName);
+        File.WriteAllBytes(fallback, pngBytes);
+        Debug.Log($"Fallback save: {fallback}");
+        return fallback;
+    }
+#else
+        string editorPath = Path.Combine(Application.persistentDataPath, fileName);
+        File.WriteAllBytes(editorPath, pngBytes);
+        Debug.Log($"[Editor] Card saved: {editorPath}");
+        return editorPath;
+#endif
     }
 
     /// <summary>
     /// Opens Android share sheet with the card image.
     /// Allows sharing to WhatsApp, email, saving to gallery, etc.
     /// </summary>
-    private void ShareCardImage(string filePath)
+    private void ShareCardImage(string filePathOrUri)
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
     try
     {
-        // Use MediaStore to get a content URI instead of file URI
-        AndroidJavaClass unityPlayer = new AndroidJavaClass(
-            "com.unity3d.player.UnityPlayer");
-        AndroidJavaObject activity = unityPlayer.GetStatic<AndroidJavaObject>(
-            "currentActivity");
-        AndroidJavaObject contentResolver = activity.Call<AndroidJavaObject>(
-            "getContentResolver");
-
-        AndroidJavaClass mediaImagesClass = new AndroidJavaClass(
-            "android.provider.MediaStore$Images$Media");
-        
-        AndroidJavaObject javaFile = new AndroidJavaObject(
-            "java.io.File", filePath);
-        
-        AndroidJavaObject contentUri = mediaImagesClass.CallStatic<AndroidJavaObject>(
-            "getContentUriForPath", filePath);
-
-        AndroidJavaObject intent = new AndroidJavaObject(
-            "android.content.Intent");
-        intent.Call<AndroidJavaObject>("setAction", "android.intent.action.SEND");
-        intent.Call<AndroidJavaObject>("setType", "image/png");
+        AndroidJavaClass unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+        AndroidJavaObject activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity");
 
         AndroidJavaClass uriClass = new AndroidJavaClass("android.net.Uri");
-        AndroidJavaObject uri = uriClass.CallStatic<AndroidJavaObject>(
-            "parse", $"file://{filePath}");
-        intent.Call<AndroidJavaObject>("putExtra",
-            "android.intent.extra.STREAM", uri);
-        intent.Call<AndroidJavaObject>("addFlags", 3); 
+        AndroidJavaObject uri = uriClass.CallStatic<AndroidJavaObject>("parse", filePathOrUri);
 
-        AndroidJavaClass intentClass = new AndroidJavaClass(
-            "android.content.Intent");
+        AndroidJavaObject intent = new AndroidJavaObject("android.content.Intent");
+        intent.Call<AndroidJavaObject>("setAction", "android.intent.action.SEND");
+        intent.Call<AndroidJavaObject>("setType", "image/png");
+        intent.Call<AndroidJavaObject>("putExtra", "android.intent.extra.STREAM", uri);
+        intent.Call<AndroidJavaObject>("addFlags", 1);
+
+        AndroidJavaClass intentClass = new AndroidJavaClass("android.content.Intent");
         AndroidJavaObject chooser = intentClass.CallStatic<AndroidJavaObject>(
             "createChooser", intent, "Share your AR Business Card");
 
@@ -318,11 +313,9 @@ public class CardGenerator : MonoBehaviour
     catch (Exception e)
     {
         Debug.LogError($"Share failed: {e.Message}");
-        // Show success message even if share fails — card is saved to gallery
-        OnCardGenerated?.Invoke(filePath);
     }
 #else
-        Debug.Log($"[Editor] Card saved at: {filePath}");
+        Debug.Log($"[Editor] Card at: {filePathOrUri}");
 #endif
     }
 

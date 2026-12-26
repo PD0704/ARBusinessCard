@@ -1,85 +1,32 @@
 # AR Business Card
 
-An AR-powered business card app built with Unity 2022.3 LTS. Scan a physical business card to see the owner's full profile in augmented reality — name, role, contact info, LinkedIn, portfolio, and resume.
+XR · In progress
 
-## Demo
-> Demo GIF coming soon after first device build
+Scan a business card or its QR code and an AR profile appears on it.
 
-## Features
-- Dual scan mode — AR image tracking (Vuforia Cloud) + QR code fallback
-- Floating AR overlay anchored to the physical card in 3D space
-- Save contact directly to device, open LinkedIn, view PDF resume
-- Creator flow — fill profile, generate card as downloadable PNG
-- Offline cache — works without internet if profile was fetched before
-- Firebase Auth — email/password login and registration
-- Secure — all keys excluded from Git, Firestore rules enforced
+## What it does
+- Recognises a printed business card as an AR image target
+- Reads the QR code on the card
+- Shows the profile on the card, with action buttons for LinkedIn, portfolio, resume and save contact
 
-## Tech Stack
-|      Layer      |                      Technology                         |
-|-----------------|---------------------------------------------------------|
-|   AR Runtime    | Unity 2022.3 LTS + AR Foundation 5.1.4                  |
-| Image Tracking  | Vuforia Engine 11.4.4 Cloud Recognition                 |
-|   QR Scanning   | ZXing.Net                                               |
-|     Backend     | Firebase (Auth + Firestore + Storage + Cloud Functions) |
-|    Platform     | Android (ARM64, API 26+)                                |
+## Built with
+- Unity 2022.3 LTS
+- AR Foundation 5.2.2 and ARCore XR Plugin 5.2.2
+- ZXing.Net for QR code scanning
+- Android (ARM64, min API 29), tested on Samsung Galaxy S24 Ultra
 
-## Architecture
-Physical Card → Camera → Vuforia Cloud Match → UID → Firebase Fetch → AR Overlay
-Physical Card → Camera → ZXing QR Decode → UID → Firebase Fetch → Flat UI
+## v1 scope
+In v1: card image target, QR scan, profile loaded from a JSON file, and the four action buttons. Save contact uses a vCard.
 
-## Project Structure
-ARBusinessCard/
-├── Assets/
-│   ├── Scripts/
-│   │   ├── Models/          # UserProfile data model
-│   │   ├── Config/          # AppConfig ScriptableObject
-│   │   ├── ARSessionManager.cs
-│   │   ├── VuforiaCloudManager.cs
-│   │   ├── QRScanner.cs
-│   │   ├── QRGenerator.cs
-│   │   ├── ScanModeController.cs
-│   │   ├── FirebaseManager.cs
-│   │   ├── ProfileService.cs
-│   │   ├── ProfileCache.cs
-│   │   ├── AROverlayController.cs
-│   │   ├── ProfileCardUI.cs
-│   │   ├── ContactSaver.cs
-│   │   ├── CardGenerator.cs
-│   │   ├── CardTemplateUI.cs
-│   │   ├── AppStateManager.cs
-│   │   ├── AuthManager.cs
-│   │   ├── AuthUI.cs
-│   │   ├── HomeUI.cs
-│   │   └── ScanUI.cs
-│   ├── Prefabs/
-│   │   ├── AROverlayCanvas.prefab
-│   │   └── CardTemplateCanvas.prefab
-│   └── Plugins/
-│       └── zxing.dll
-├── functions/               # Firebase Cloud Functions
-│   ├── index.js
-│   └── vuforiaClient.js
-├── firestore.rules
-├── storage.rules
-└── firebase.json
+Not in v1: Firebase, accounts, Vuforia, and generating or sharing a card image.
 
-## Setup
-1. Clone the repo
-2. Open in Unity 2022.3 LTS
-3. Install packages via Package Manager:
-   - AR Foundation 5.1.4
-   - ARCore XR Plugin 5.1.4
-4. Import Firebase Unity SDK (Auth, Firestore, Storage)
-5. Import Vuforia Engine 11.x unitypackage
-6. Create `Assets/Resources/AppConfig.asset` from the AppConfig ScriptableObject
-7. Fill in your Vuforia and Firebase keys in AppConfig
-8. Add your `google-services.json` to `Assets/`
-9. Build for Android (ARM64, API 26+)
+## Run it
+1. Clone the repo and open it in Unity 2022.3 LTS
+2. Check Package Manager has AR Foundation 5.2.2 and ARCore XR Plugin 5.2.2
+3. Edit the profile in `Assets/StreamingAssets/profile.json` (added in task 2.1)
+4. Build for Android (ARM64) and install on an ARCore phone
 
-## Security
-All API keys and credentials are excluded from this repository via `.gitignore`.
-See `.env.example` and `AppConfig.cs` for required configuration.
+## Links
+[Portfolio](https://prahelika-portfolio.onrender.com) · [GitHub](https://github.com/PD0704/ARBusinessCard)
 
-## Author
-Prahelika Dutta — Immersive Technology Developer
-[LinkedIn](#) · [Portfolio](#)
+Prahelika Dutta

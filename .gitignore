@@ -59,7 +59,10 @@ functions/node_modules/
 # OS
 .DS_Store
 Thumbs.db
-Desktop.iniPackages/*.tgz
+Desktop.ini
 Packages/*.tgz
 Packages/*.unitypackage
-Assets/Firebase/Plugins/x86_64/
+
+# Android signing keys
+*.keystore
+*.jks

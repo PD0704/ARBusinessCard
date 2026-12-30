@@ -80,7 +80,7 @@ public class ProfileCardUI : MonoBehaviour
 
     /// <summary>
     /// Populates all UI elements with data from the given profile.
-    /// Call this after a profile is fetched from Firebase.
+    /// Call this after the profile is loaded.
     /// </summary>
     public void Populate(UserProfile profile)
     {

@@ -14,11 +14,10 @@ public class UserProfile
     public string portfolio;
     public string pdfUrl;
     public string cardImageUrl;
-    public string vuforiaTargetId;
     public string initials;
     public string initialsStyle;
 
-    // Empty constructor required for Firestore deserialization
+    // Empty constructor required for JSON deserialization
     public UserProfile() { }
 
     // Check if profile has minimum required data
